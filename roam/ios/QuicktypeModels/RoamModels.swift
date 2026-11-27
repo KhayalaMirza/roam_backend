@@ -51,23 +51,6 @@ struct APIErrorResponse: Codable {
     let fields: [String: String]?
 }
 
-// MARK: - Login / Register  (POST /auth/register, /login, /google, /apple, /refresh)
-
-struct AuthResponse: Codable {
-    let accessToken: String
-    let refreshToken: String
-    let expiresIn: Int
-    let isNewUser: Bool
-    let user: AuthUser
-}
-
-struct AuthUser: Codable {
-    let id: String
-    let fullName: String
-    let email: String
-    let initials: String
-}
-
 // MARK: - Home / Tours siyahısı  (GET /tours)
 
 struct ToursPage: Codable {
@@ -431,45 +414,6 @@ struct NextStep: Codable {
     let step: Int
     let title: String
     let body: String
-}
-
-// MARK: - Profile  (GET/PATCH /me, PUT /me/preferences)
-
-struct Me: Codable {
-    let id: String
-    let fullName: String
-    let email: String
-    let initials: String
-    let phone: String?
-    let currency: String
-    let notificationsEnabled: Bool
-    let language: String
-    let role: String
-    let authProviders: [String]
-    let hasPassword: Bool
-    let preferences: TravelPreferences
-    let stats: ProfileStats
-    let createdAt: String
-}
-
-struct TravelPreferences: Codable {
-    let regions: [Ref]
-    let budgetMinAZN: Int?
-    let budgetMaxAZN: Int?
-    let budgetMin: Money?
-    let budgetMax: Money?
-    let travelTypes: [Option]
-}
-
-struct ProfileStats: Codable {
-    let requests: RequestStats
-    let favorites: FavoriteCounts
-}
-
-struct RequestStats: Codable {
-    let total: Int
-    let pending: Int
-    let label: String
 }
 
 // MARK: - Valyuta kursları  (GET /rates)
