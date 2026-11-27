@@ -1,7 +1,7 @@
 import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthUser, CurrentUser, OptionalAuthGuard } from '../common/auth';
-import { CurrencyQuery, RegionQuery, ToursQuery } from './catalog.dto';
+import { CountriesQuery, CurrencyQuery, RegionQuery, ToursQuery } from './catalog.dto';
 import { CatalogService } from './catalog.service';
 import { ViewContextService } from './view-context';
 
@@ -22,9 +22,9 @@ export class CatalogController {
   }
 
   @Get('countries')
-  @ApiOperation({ summary: 'Countries list (optionally by region)' })
-  countries(@Query() q: RegionQuery) {
-    return this.catalog.countries(q.regionId);
+  @ApiOperation({ summary: 'Countries list (optionally by region and/or search text `q`)' })
+  countries(@Query() q: CountriesQuery) {
+    return this.catalog.countries(q.regionId, q.q);
   }
 
   @Get('countries/:id')

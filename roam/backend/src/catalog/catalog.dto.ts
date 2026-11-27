@@ -25,6 +25,14 @@ export class RegionQuery extends CurrencyQuery {
   regionId?: string;
 }
 
+export class CountriesQuery extends RegionQuery {
+  @ApiPropertyOptional({ example: 'egy', description: 'Free-text search on country name and its city names (case/accent-insensitive)' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  q?: string;
+}
+
 export class ToursQuery extends CurrencyQuery {
   @ApiPropertyOptional({ example: 'africa', description: 'Single region id (“all” = no filter)' })
   @IsOptional()

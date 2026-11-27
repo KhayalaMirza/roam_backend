@@ -24,9 +24,17 @@ export class CatalogService {
     return [{ id: 'all', name: 'All' }, ...s.regions.map((r) => ({ id: r.id, name: r.name }))];
   }
 
-  async countries(regionId: string | undefined) {
+  async countries(regionId: string | undefined, q?: string) {
     const s = await this.store.get();
-    return s.countries.filter((c) => isAll(regionId) || c.regionId === regionId).map((c) => presentCountryCard(c, s));
+    const text = q?.trim() ? norm(q.trim()) : null;
+    return s.countries
+      .filter((c) => isAll(regionId) || c.regionId === regionId)
+      .filter((c) => {
+        if (!text) return true;
+        const hay = norm([c.name, ...(s.citiesByCountry.get(c.id) ?? []).map((city) => city.name)].join(' '));
+        return hay.includes(text);
+      })
+      .map((c) => presentCountryCard(c, s));
   }
 
   async country(id: string, ctx: ViewContext) {

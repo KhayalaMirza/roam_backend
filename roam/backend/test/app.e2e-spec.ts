@@ -52,6 +52,17 @@ describe('Roam API (e2e)', () => {
       expect(res.body.every((c: { region: { id: string } }) => c.region.id === 'africa')).toBe(true);
     });
 
+    it('searches countries by name or city name, case-insensitively', async () => {
+      const byName = await ctx.http().get('/v1/countries?q=EGY').expect(200);
+      expect(byName.body.map((c: { id: string }) => c.id)).toEqual(['egypt']);
+      const byCity = await ctx.http().get('/v1/countries?q=cairo').expect(200);
+      expect(byCity.body.map((c: { id: string }) => c.id)).toEqual(['egypt']);
+      const otherRegion = await ctx.http().get('/v1/countries?q=egypt&regionId=europe').expect(200);
+      expect(otherRegion.body).toEqual([]);
+      const none = await ctx.http().get('/v1/countries?q=zzzz').expect(200);
+      expect(none.body).toEqual([]);
+    });
+
     it('country detail has info cards and cities', async () => {
       const res = await ctx.http().get('/v1/countries/egypt').expect(200);
       expect(res.body.info.map((i: { title: string }) => i.title)).toEqual(['Currency', 'Language', 'Best season']);
