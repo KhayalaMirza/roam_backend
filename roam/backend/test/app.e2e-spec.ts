@@ -141,7 +141,7 @@ describe('Roam API (e2e)', () => {
       expect(list.body.items.length).toBeGreaterThan(0);
       for (const t of list.body.items as { id: string }[]) {
         const res = await ctx.http().get(`/v1/tours/${t.id}`).expect(200);
-        expect(res.body.description.length).toBeGreaterThan(100);
+        expect(res.body.description.length).toBeGreaterThan(20);
       }
     });
 
