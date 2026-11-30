@@ -136,6 +136,15 @@ describe('Roam API (e2e)', () => {
       expect(res.body.map.points.length).toBeGreaterThan(3);
     });
 
+    it('every tour detail has a description', async () => {
+      const list = await ctx.http().get('/v1/tours?limit=100').expect(200);
+      expect(list.body.items.length).toBeGreaterThan(0);
+      for (const t of list.body.items as { id: string }[]) {
+        const res = await ctx.http().get(`/v1/tours/${t.id}`).expect(200);
+        expect(res.body.description.length).toBeGreaterThan(100);
+      }
+    });
+
     it('tours in Countries are the same objects as on Home', async () => {
       const home = await ctx.http().get('/v1/tours?city=cairo').expect(200);
       const detail = await ctx.http().get('/v1/cities/cairo').expect(200);

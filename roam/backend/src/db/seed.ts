@@ -6,6 +6,7 @@ import { loadConfig } from '../config/env';
 import { cities, countries, exchangeRates, places, regions, stays, tourCities, tours, users } from './schema';
 import * as schema from './schema';
 import { CITIES, COUNTRIES, PLACES, REGIONS, STAYS, TOURS } from './seed-data';
+import { TOUR_DESCRIPTIONS } from './seed-descriptions';
 import { CITY_IMAGES, COUNTRY_IMAGES, PLACE_IMAGES, STAY_IMAGES, TOUR_HERO_IMAGES } from './seed-images';
 
 /** Idempotent: upserts the starter catalog; never touches user data except creating the admin. */
@@ -50,7 +51,7 @@ export async function seed(databaseUrl: string, opts: { adminEmail?: string; adm
         const { cityIds, ...rest } = t;
         // Gallery: the tour's own cover first, then each of its cities' photos.
         const images = [...new Set([TOUR_HERO_IMAGES[t.id], ...cityIds.map((id) => CITY_IMAGES[id])].filter((u): u is string => !!u))];
-        const v = { ...rest, images, childPriceAZN: rest.childPriceAZN ?? null, operatorName: rest.operatorName ?? null, updatedAt: new Date() };
+        const v = { ...rest, description: TOUR_DESCRIPTIONS[t.id] ?? '', images, childPriceAZN: rest.childPriceAZN ?? null, operatorName: rest.operatorName ?? null, updatedAt: new Date() };
         await tx.insert(tours).values(v).onConflictDoUpdate({ target: tours.id, set: v });
         await tx.delete(tourCities).where(sql`${tourCities.tourId} = ${t.id}`);
         await tx.insert(tourCities).values(cityIds.map((cityId, position) => ({ tourId: t.id, cityId, position })));
