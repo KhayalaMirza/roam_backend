@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Inject,
@@ -259,6 +260,15 @@ export class RequestsService {
     return this.present(r, this.rates.pricer(currency ?? user.currency));
   }
 
+  /** Permanently removes the traveler's own request (swipe-to-delete in “My requests”). */
+  async remove(user: AuthUser, id: string) {
+    const [row] = await this.db
+      .delete(tourRequests)
+      .where(and(eq(tourRequests.id, id), eq(tourRequests.userId, user.id)))
+      .returning({ id: tourRequests.id });
+    if (!row) throw new NotFoundException('Request not found');
+  }
+
   async cancel(user: AuthUser, id: string) {
     const [r] = await this.db.select().from(tourRequests).where(and(eq(tourRequests.id, id), eq(tourRequests.userId, user.id)));
     if (!r) throw new NotFoundException('Request not found');
@@ -396,6 +406,13 @@ export class RequestsController {
   @ApiOperation({ summary: 'Withdraw a request' })
   cancel(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.requests.cancel(user, id);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Delete a request permanently (swipe-to-delete)' })
+  remove(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.requests.remove(user, id);
   }
 }
 
